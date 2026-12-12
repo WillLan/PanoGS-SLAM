@@ -1,0 +1,58 @@
+# Training / validation split for the Gaussian head and voxel-anchor refiner retraining
+# (camera-ready, 2026-12).  Single source of truth: tools/build_head_training_manifests.py
+# writes the per-frame split into the manifests from this file, and
+# tests/test_head_training_data.py checks it.
+#
+# Training sources: Holo360D *train* split and public Omni360-Scene (CityPark / DTW / NYC).
+# Evaluation datasets (OB3D, RaR, Holo360D *test*) must never appear in any training
+# manifest; they are listed under `forbidden` and rejected by the manifest builder.
+version: 1
+
+forbidden:
+  # Holo360D test split (16 scenes, HF ouou123/Holo360D test/)
+  holo360d_test: [Indoor_001, Indoor_002, Indoor_007, Indoor_008, Indoor_009, Indoor_015,
+                  Indoor_016, Indoor_018, Indoor_041, Indoor_044, Indoor_048, Indoor_053,
+                  Outdoor_001, Outdoor_004, Outdoor_009, Outdoor_019]
+  ob3d: [archiviz-flat, barbershop, bistro, classroom, emerald-square, fisher-hut, lone-monk,
+         pavillion, restroom, san-miguel, sponza, sun-temple]
+  rar: [I_alley, I_avenue, I_bridge, I_bypath, I_garden, O_car, O_lion, O_statuary, O_stone,
+        O_windmill]
+  # any frame path containing one of these is rejected as well
+  path_markers: [OB3D, RAR_pano, RaR, /test/]
+
+holo360d:
+  raw_split: train
+  # whole scenes held out for validation (4 indoor + 2 outdoor, mid-sized)
+  val_scenes: [Indoor_010, Indoor_028, Indoor_036, Indoor_050, Outdoor_007, Outdoor_013]
+  # every other scene of the HF train split (59 scenes in total)
+  train_scenes: [Indoor_003, Indoor_004, Indoor_005, Indoor_006, Indoor_011, Indoor_012,
+                 Indoor_013, Indoor_014, Indoor_017, Indoor_019, Indoor_020, Indoor_021,
+                 Indoor_022, Indoor_023, Indoor_024, Indoor_025, Indoor_026, Indoor_027,
+                 Indoor_029, Indoor_030, Indoor_031, Indoor_032, Indoor_033, Indoor_034,
+                 Indoor_035, Indoor_037, Indoor_038, Indoor_039, Indoor_040, Indoor_042,
+                 Indoor_043, Indoor_045, Indoor_046, Indoor_047, Indoor_049, Indoor_051,
+                 Indoor_052, Indoor_054, Indoor_055, Indoor_056,
+                 Outdoor_002, Outdoor_003, Outdoor_005, Outdoor_006, Outdoor_008, Outdoor_010,
+                 Outdoor_011, Outdoor_012, Outdoor_014, Outdoor_015, Outdoor_016, Outdoor_017,
+                 Outdoor_018]
+
+omni360:
+  # DTW / NYC are continuous trajectories: hold out one contiguous frame interval
+  # (fractions of the frame count, [start, end)); training frames whose camera centre is
+  # within guard_radius_m of any validation centre are marked "guard" (used by neither split).
+  # The trajectories revisit the same streets, so the interval is the 10% window (5% steps)
+  # with the fewest frames within 15 m (2026-12-07; the tail [0.9, 1.0) would put 26% of DTW
+  # and 55% of NYC into the guard band).
+  DTW:
+    val_frame_fraction: [0.55, 0.65]
+    guard_radius_m: 15.0
+  NYC:
+    val_frame_fraction: [0.25, 0.35]
+    guard_radius_m: 15.0
+  # CityPark is 20000 random sample points (consecutive rows ~440 m apart, nearest neighbour
+  # ~7 m), so a frame interval would scatter validation points among training points.
+  # Hold out a spatial corner block instead, in UE world metres (pose CSV / 100):
+  # x in [x_min, x_max), y in [y_min, y_max)  (~8.5% of the points).
+  CityPark:
+    val_box_ue_m: {x: [-892.0, -646.0], y: [-434.0, -146.0]}
+    guard_radius_m: 20.0

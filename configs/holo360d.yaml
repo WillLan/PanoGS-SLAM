@@ -1,0 +1,40 @@
+base_config: slam.yaml
+Runtime:
+  cpu_threading:
+    interop_threads: 1
+    opencv_threads: 1
+Dataset:
+  dataset_path: datasets/Holo360D/raw
+  type: holo360d
+  scene: Indoor_007
+  split: test
+  end: 1160
+  reference_pose_source: holo360d_lidar_slam
+  reference_pose_usage: evaluation_only
+  invalid_mask:
+    enabled: true
+    source: holo360d_mask
+    threshold: 128
+    dilate_px: 8
+SphericalSelfiGlobalBackend:
+  voxel_fusion:
+    max_total_gaussians: 0
+  map_optimization:
+    pfgs360:
+      atomic_refined_anchor_replacement: true
+      append_only_refined_anchors: true
+      growth_hash_dedup_enabled: false
+      anchor_footprint:
+        enabled: true
+        sigma: 2.0
+        min_radius_pixels: 1.0
+        max_radius_pixels: 8.0
+        min_pixels: 1
+        min_coverage: 0.05
+WeightsAndBiases:
+  run_name: Indoor_007
+  tags:
+  - PanoGS-SLAM
+  - holo360d
+Results:
+  save_dir: outputs/Indoor_007

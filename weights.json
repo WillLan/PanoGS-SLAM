@@ -1,0 +1,47 @@
+{
+  "adapter.pt": {
+    "size": 12545045,
+    "sha256": "c6db24ce9bbdce4e757d1f46421693d34eb63d37dd52e45662ae4abf95d2220b",
+    "source": "project"
+  },
+  "head.pt": {
+    "size": 16205465,
+    "sha256": "5e7d3a95e36e7341bbba615edab17bf82064410480c88c5606f764d79a7e15d3",
+    "source": "project"
+  },
+  "refiner.pt": {
+    "size": 3303153,
+    "sha256": "beac864c75f3f541758eb33f0dbef3401a5efd207a9ff66f5be04242436a2513",
+    "source": "project"
+  },
+  "sky.pt": {
+    "size": 10034885,
+    "sha256": "f27d3f0ed02e8ede913205c24b245140860e73c932d32c3b5c6580c2b13712f8",
+    "source": "project"
+  },
+  "panovggt.yaml": {
+    "size": 360,
+    "sha256": "38537fb350afedc49a72182192cd13c03a20638dcd2924e88b30425f9eba08d6",
+    "source": "project"
+  },
+  "vocabulary.npz": {
+    "size": 10563689,
+    "sha256": "90373748cd52cb14f2c92ec1665324f58edbf24bfe8dab35ec928d7866f4a2f6",
+    "source": "project"
+  },
+  "superpoint_v1.pth": {
+    "size": 5206086,
+    "sha256": "52b6708629640ca883673b5d5c097c4ddad37d8048b33f09c8ca0d69db12c40e",
+    "source": "SuperPoint"
+  },
+  "sphereglue.safetensors": {
+    "size": 98067204,
+    "sha256": "5ae6e639b4ab1e03b07e9d8210d244ad2ebfb798b60b2a7aa2aa945f5b763c06",
+    "source": "SphereGlue"
+  },
+  "panovggt.pt": {
+    "size": 3939820004,
+    "sha256": "646451f6e36d6579bc1739022563c777aaaea8c239ff986b21f78a42835d8c4a",
+    "source": "project"
+  }
+}

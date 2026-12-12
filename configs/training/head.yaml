@@ -1,0 +1,257 @@
+stage: 2
+task: spherical_selfi_gaussian_head
+experiment_name: stage2_head_v5_formal_a2i
+stage2:
+  enabled: true
+image:
+  height: 504
+  width: 1008
+  head_height: 504
+  head_width: 1008
+panovggt:
+  synthetic: false
+  backbone: panovggt
+  repo_path: external/PanoVGGT
+  config_path: weights/panovggt.yaml
+  checkpoint: weights/panovggt.pt
+  class_path: panovggt.models.panovggt_model.PanoVGGTModel
+  model_kwargs: {}
+  freeze: true
+  use_no_grad: true
+  strict_checkpoint: false
+  skip_dinov2_pretrain: true
+  attention_backend: auto
+  pose_convention: c2w
+  depth_convention: euclidean_ray_depth
+  stage_hooks:
+  - aggregator.decoder.8
+  - aggregator.decoder.16
+  - aggregator.decoder.24
+  - aggregator.decoder.34
+  feature_keys:
+  - null
+  - null
+  - null
+  - null
+  token_hw:
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  token_start_idx:
+  - 5
+  - 5
+  - 5
+  - 5
+  in_channels:
+  - 1024
+  - 1024
+  - 1024
+  - 1024
+adapter_checkpoint:
+  path: weights/adapter.pt
+  sha256: null
+  strict: true
+head:
+  feature_dim: 24
+  channels:
+  - 32
+  - 64
+  - 128
+  - 256
+  mlp_hidden_dim: 64
+  rgb_sh_degree: 2
+  density_sh_degree: 1
+  depth_residual_ratio: 0.25
+  initial_opacity: 0.1
+  min_depth: 0.0001
+  min_scale: 1.0e-05
+  max_scale_ratio: 0.25
+  latitude_cos_min: 0.001
+  log_scale_clamp: 5.0
+  render_prune_fraction: 0.3
+  gradient_checkpointing: true
+  context_dim: 0
+  context_proj_dim: 32
+  bearing_input: true
+  color_mode: pixel_dc_residual
+  color_residual_range: 0.5
+  feature_source: backbone_dpt
+  backbone_dpt:
+    in_channels:
+    - 1024
+    - 1024
+    - 1024
+    - 1024
+    hidden_dim: 96
+    out_dim: 48
+    level_scales:
+    - 4.0
+    - 2.0
+    - 1.0
+    - 0.5
+  reliability_inputs:
+  - log_depth
+  - depth_consistency
+VoxelAnchorRefiner:
+  depth_boundaries:
+  - 5.0
+  - 20.0
+  - 40.0
+  voxel_sizes:
+  - 0.04
+  - 0.08
+  - 0.16
+  - 0.32
+  alpha_threshold: 0.05
+  depth_abs_threshold: 0.1
+  depth_rel_threshold: 0.05
+  tangent_scale_floor_ratio: 0.333333
+  normal_scale_floor_ratio: 0.05
+  hidden_dim: 32
+  adapter_dim: 24
+  iterations: 3
+  use_resnet_error: false
+  pretrained_resnet: false
+dataset:
+  synthetic: false
+  kind: wid3r_pano
+  wid3r_root: external/Wid3R
+  views_per_sample: 6
+  anchor_first_view: true
+  length:
+    train: 100000
+    val: 32
+  sources:
+  - name: Holo360D
+    class: Holo360DCache
+    weight: 60
+    kwargs:
+      data_root: datasets/Holo360D_1008x504
+      raw_root: datasets/Holo360D/raw
+      manifest_root: datasets/manifests
+      split: train
+      holdout_every: 0
+      temporal_prob: 0.7
+      color_jitter: 0.0
+  - name: OmniDTW
+    class: Omni360Scene
+    weight: 15
+    kwargs:
+      data_root: datasets/Omni360-Scene
+      manifest_root: datasets/manifests
+      scenes:
+      - DTW
+      label: OmniDTW
+      holdout_every: 0
+      temporal_prob: 0.7
+      color_jitter: 0.0
+      return_sky_mask: true
+  - name: OmniNYC
+    class: Omni360Scene
+    weight: 10
+    kwargs:
+      data_root: datasets/Omni360-Scene
+      manifest_root: datasets/manifests
+      scenes:
+      - NYC
+      label: OmniNYC
+      holdout_every: 0
+      temporal_prob: 0.7
+      color_jitter: 0.0
+      return_sky_mask: true
+  - name: OmniCityPark
+    class: Omni360Scene
+    weight: 15
+    kwargs:
+      data_root: datasets/Omni360-Scene
+      manifest_root: datasets/manifests
+      scenes:
+      - CityPark
+      label: OmniCityPark
+      holdout_every: 0
+      color_jitter: 0.0
+      return_sky_mask: true
+renderer:
+  backend: gsplat360
+  extra_gsplat360_roots: []
+loss:
+  rgb_weight: 1.0
+  depth_residual_weight: 0.001
+  dssim_weight: 0.2
+  lpips_weight: 0.05
+  masked_rgb: true
+  source_view_weight: 0.5
+  heldout_weight: 1.0
+  heldout_covisibility_rel_thresh: 0.05
+  rendered_depth_weight: 0.0
+  geometry_weight: 0.0
+  gt_depth_weight: 0.1
+  gt_depth_scale_align: median_window
+train:
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  ddp: true
+  ddp_backend: nccl
+  num_workers: 4
+  feature_device: auto
+  train_device: auto
+  lr: 0.0004
+  weight_decay: 0.0001
+  warmup_steps: 500
+  max_steps: 30000
+  amp: true
+  joint_multiview_backward: true
+  heldout_views: 2
+  heldout_selection: interior
+  pose_source: gt_scaled
+  render_representation: voxel_anchor
+  sky_mask: dataset
+  diagnostics_interval: 200
+  grad_clip: 1.0
+  log_interval: 20
+  val_interval: 1000
+  max_val_batches: 32
+  save_interval: 1000
+  output_dir: outputs/head
+  resume: null
+  init_from: null
+  seed: 1234
+Validation:
+  copy_diagnostics: false
+  lpips: false
+Training:
+  pfgs360_packed: false
+  pfgs360_render_mode: RGB+ED
+  pfgs360_near_plane: 0.01
+  pfgs360_far_plane: 1.0e5
+  pfgs360_radius_clip: 0.0
+  pfgs360_absgrad: true
+  pfgs360_distloss: false
+  pfgs360_rasterize_mode: antialiased
+WeightsAndBiases:
+  enabled: true
+  project: PanoGS-SLAM
+  entity: null
+  run_name: stage2_head_v5_formal_a2i
+  mode: offline
+  log_every: 50
+  tags:
+  - stage2
+  - selfi
+  - panovggt-ft-ckpt12
+  - adapter-v3
+  - v5-formal
+  - head-a2i
+  - heldout-interior
+  - heldout-targets
+  - voxel-merge
+  - gt-depth
+Visualization:
+  enabled: true
+  interval: 200
+  save_dir: visualizations

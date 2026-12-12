@@ -1,0 +1,14 @@
+-r requirements.txt
+h5py==3.16.0
+tensorboard==2.20.0
+hydra-core==1.3.2
+iopath==0.1.10
+wcmatch==13.0
+yacs==0.1.8
+scikit-learn==1.8.0
+trimesh==4.12.2
+plyfile==1.1.3
+roma==1.5.6
+fvcore==0.1.5.post20221221
+ipdb==0.13.13
+pandas==3.0.2

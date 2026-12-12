@@ -1,0 +1,11 @@
+base_config: slam.yaml
+Dataset:
+  type: erp
+  dataset_path: datasets/erp
+  scene: null
+  split: null
+  end: null
+Results:
+  heldout_eval:
+    enabled: false
+  rebuttal_protocol_export: false

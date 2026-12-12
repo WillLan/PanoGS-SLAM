@@ -1,0 +1,33 @@
+base_config: slam.yaml
+Runtime:
+  cpu_threading:
+    interop_threads: 1
+    opencv_threads: 1
+Dataset:
+  dataset_path: datasets/RAR_pano
+  type: rar_pano
+  scene: O_lion
+  split: Full
+  end: 253
+  reference_pose_source: opensfm_reconstruction_pseudo_gt
+  reference_pose_usage: evaluation_only
+SphericalSelfiGlobalBackend:
+  map_optimization:
+    pfgs360:
+      atomic_refined_anchor_replacement: true
+      append_only_refined_anchors: true
+      growth_hash_dedup_enabled: false
+      anchor_footprint:
+        enabled: true
+        sigma: 2.0
+        min_radius_pixels: 1.0
+        max_radius_pixels: 8.0
+        min_pixels: 1
+        min_coverage: 0.05
+WeightsAndBiases:
+  run_name: O_lion
+  tags:
+  - PanoGS-SLAM
+  - rar_pano
+Results:
+  save_dir: outputs/O_lion

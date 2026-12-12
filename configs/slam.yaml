@@ -1,0 +1,793 @@
+Runtime:
+  mode: sync_mvp
+  cpu_threading:
+    enabled: true
+    intraop_threads: 4
+    interop_threads: 2
+    native_threads: 4
+    opencv_threads: 2
+  async_photometric: true
+  frame_prefetch: 2
+Dataset:
+  synthetic: false
+  dataset_path: datasets/OB3D
+  height: 504
+  width: 1008
+  type: ob3d
+  scene: barbershop
+  split: Egocentric
+  erp_resize_height: 504
+  erp_resize_width: 1008
+  begin: 0
+  end: 100
+  frame_stride: 1
+Frontend:
+  mode: spherical_selfi_window
+image:
+  height: 504
+  width: 1008
+  head_height: 504
+  head_width: 1008
+panovggt:
+  synthetic: false
+  repo_path: external/PanoVGGT
+  config_path: weights/panovggt.yaml
+  checkpoint: weights/panovggt.pt
+  class_path: panovggt.models.panovggt_model.PanoVGGTModel
+  model_kwargs: {}
+  freeze: true
+  use_no_grad: true
+  strict_checkpoint: false
+  skip_dinov2_pretrain: true
+  pose_convention: c2w
+  depth_convention: euclidean_ray_depth
+  stage_hooks:
+  - aggregator.decoder.8
+  - aggregator.decoder.16
+  - aggregator.decoder.24
+  - aggregator.decoder.34
+  feature_keys:
+  - null
+  - null
+  - null
+  - null
+  token_hw:
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  token_start_idx:
+  - 5
+  - 5
+  - 5
+  - 5
+  in_channels:
+  - 1024
+  - 1024
+  - 1024
+  - 1024
+adapter_checkpoint:
+  path: weights/adapter.pt
+  sha256: c6db24ce9bbdce4e757d1f46421693d34eb63d37dd52e45662ae4abf95d2220b
+stage2_checkpoint:
+  path: weights/head.pt
+  sha256: 5e7d3a95e36e7341bbba615edab17bf82064410480c88c5606f764d79a7e15d3
+VoxelAnchorRefiner:
+  enabled: true
+  checkpoint: weights/refiner.pt
+  sha256: beac864c75f3f541758eb33f0dbef3401a5efd207a9ff66f5be04242436a2513
+  iterations: 6
+  hidden_dim: 32
+  adapter_dim: 24
+  depth_boundaries:
+  - 2.5
+  - 5.0
+  - 10.0
+  voxel_sizes:
+  - 0.023
+  - 0.047
+  - 0.094
+  - 0.19
+  alpha_threshold: 0.05
+  depth_abs_threshold: 0.1
+  depth_rel_threshold: 0.05
+  tangent_scale_floor_ratio: 0.333333
+  normal_scale_floor_ratio: 0.05
+  use_resnet_error: true
+  pretrained_resnet: true
+  geometry_cues: true
+  split_heads: true
+  architecture: neighbour_attention
+  max_log_scale_growth: 1.2
+  v5:
+    latent_dim: 32
+    attention_blocks: 0
+    attention_heads: 4
+    feedback: error_and_gradient
+    update_schedule: appearance_first
+    max_iterations: 8
+  allow_voxel_size_override: true
+  allow_depth_boundary_override: true
+head:
+  feature_dim: 24
+  channels:
+  - 32
+  - 64
+  - 128
+  - 256
+  mlp_hidden_dim: 64
+  rgb_sh_degree: 2
+  density_sh_degree: 1
+  depth_residual_ratio: 0.25
+  initial_opacity: 0.1
+  min_depth: 0.0001
+  min_scale: 1.0e-05
+  max_scale_ratio: 0.25
+  latitude_cos_min: 0.001
+  log_scale_clamp: 5.0
+  render_prune_fraction: 0.3
+  gradient_checkpointing: false
+  context_dim: 0
+  context_proj_dim: 32
+  bearing_input: true
+  color_mode: pixel_dc_residual
+  color_residual_range: 0.5
+  feature_source: backbone_dpt
+  backbone_dpt:
+    in_channels:
+    - 1024
+    - 1024
+    - 1024
+    - 1024
+    hidden_dim: 96
+    out_dim: 48
+    level_scales:
+    - 4.0
+    - 2.0
+    - 1.0
+    - 0.5
+  reliability_inputs:
+  - log_depth
+  - depth_consistency
+SphericalSelfiRuntime:
+  enabled: true
+  feature_device: cuda:0
+  head_device: cuda:0
+  feature_amp: true
+  window:
+    size: 4
+    stride: 2
+    expected_overlap_frames: 2
+    enforce_exact_overlap: true
+    verification_size:
+    - 32
+    - 64
+    latitude_bands: 8
+  sky:
+    enabled: true
+    required: true
+    checkpoint: weights/sky.pt
+    threshold: 0.6
+    strict: true
+    geometry_only: false
+  fibonacci:
+    mode: depth_filtered
+    oversample_factor: 8
+    seed: 123
+    min_depth: 0.05
+    max_depth: 20.0
+  local_ba:
+    enabled: true
+    pose_safe_two_stage: false
+    iterations: 8
+    damping: 0.0001
+    solver_mode: standard_lm
+    lm_max_trials: 8
+    lm_acceptance_eta: 1.0e-06
+    lm_damping_min: 1.0e-08
+    lm_damping_max: 1.0e8
+    lm_diagonal_floor: 1.0e-06
+    jacobian_mode: analytic
+    validate_analytic_jacobian: false
+    analytic_jacobian_atol: 1.0e-05
+    analytic_jacobian_rtol: 0.0001
+    pose_update_side: right
+    pose_dof_mode: se3
+    gauge_mode: initial_baseline
+    dense_depth_mode: none
+    defer_dense_depth_affine: false
+    dense_depth_output_floor: 0.01
+    max_depth_shift_ratio: 0.25
+    max_depth_shift_step_ratio: 0.05
+    residual_worse_tolerance: 1.05
+    huber_delta_deg: 0.5
+    pose_prior_weight: 0.001
+    depth_prior_weight: 0.01
+    max_pose_update_deg: 30.0
+    max_translation_update: 1.0
+    max_logdepth_update: 0.7
+    factor_chunk_size: 2048
+    min_factors: 128
+    min_affine_support: 64
+    min_depth: 0.05
+    max_depth: 20.0
+    gradient_tolerance: 1.0e-08
+    step_tolerance: 1.0e-08
+    relative_objective_tolerance: 1.0e-06
+    affine_min_relative_improvement: 0.001
+    outlier_refinement:
+      enabled: false
+      second_stage_iterations: 10
+      angular_mad_scale: 3.0
+      angular_min_deg: 1.0
+      angular_max_deg: 5.0
+      sim3_irls_iterations: 3
+      sim3_mad_scale: 3.0
+      sim3_min_residual: 0.01
+      sim3_max_relative_depth: 0.05
+      min_inliers: 128
+      min_inlier_ratio: 0.2
+      validation_stride: 5
+      validation_min_inliers: 32
+      validation_min_inlier_ratio: 0.1
+      validation_residual_worse_tolerance: 1.0
+      validation_sim3_worse_tolerance: 1.05
+    matching:
+      type: superpoint_sphereglue
+      num_queries: 2048
+      min_depth: 0.05
+      max_depth: 20.0
+      temperature: 0.07
+      query_chunk_size: 32
+      fibonacci_oversample_factor: 8
+      use_spherical_area_correction: true
+      forward_backward: true
+      fb_tolerance_deg: 1.0
+      min_factor_weight: 0.01
+      factor_weight_mode: descriptor_confidence
+      extractor_max_keypoints: 4096
+      nms_radius: 4
+      detection_threshold: 0.0005
+      remove_borders: 4
+      chebyshev_k: 2
+      knn: 20
+      sinkhorn_iterations: 20
+      match_threshold: 0.2
+      aggregation: add
+      lightglue_repo: external/LightGlue
+      sphereglue_repo: external/SphereGlue
+      superpoint_checkpoint: weights/superpoint_v1.pth
+      sphereglue_checkpoint: weights/sphereglue.safetensors
+      full_resolution_keypoints: true
+      full_resolution_max_width: 0
+      full_resolution_fallback: error
+    depth_parameterization: fixed
+    solver: track_ba_v2
+    track_ba_v2:
+      robust:
+        kernel: cauchy
+        start_deg: 1.0
+        end_deg: 0.3
+        anneal_iterations: 4
+      solver:
+        max_iterations: 20
+      outlier_rejection:
+        enabled: true
+      publish_tracks: true
+      bearing_noise:
+        mode: detection_domain
+        pixel_sigma: 1.0
+  loop_keypoints:
+    enabled: true
+  keyframes:
+    mode: parallax
+SphericalSelfiGlobalBackend:
+  enabled: true
+  rgb_sh_degree: 2
+  rendered_overlap_alignment:
+    enabled: true
+    mode: two_frame_global_map_full_sim3
+    min_points: 2048
+    max_points: 4096
+    min_points_per_frame: 512
+    max_points_per_frame: 2048
+    alpha_threshold: 0.05
+    min_confidence: 0.05
+    min_inlier_ratio: 0.35
+    max_median_relative_error: 0.2
+    max_scale_change: 2.5
+    irls_iterations: 5
+    holdout_stride: 5
+    covariance_min_ratio: 0.0001
+    max_rotation_correction_deg: 10.0
+    max_translation_correction: 1.0
+    max_shared_rotation_error_deg: 5.0
+    max_shared_center_error: 0.15
+    global_map_consistency_max_relative_error: 0.15
+    global_map_min_consistency_ratio: 0.35
+    pose_baseline_min: 0.001
+    post_refiner_scale_recheck: false
+    post_refiner_scale_rerun_threshold: 0.02
+    post_refiner_scale_max_relative_change: 0.1
+    failure_policy: error
+    acceptance_policy: diagnostics_only
+    scale_source: map
+  insertion_dedup:
+    enabled: true
+    visible_only: true
+    same_level_only: true
+    radius_voxels: 1.0
+    compare_existing_only: true
+    permanent_drop: true
+    update_existing_statistics: true
+    require_new_frame_support: true
+    max_new_gaussians_per_chunk: 0
+    coverage_coarse_cell_size: 0.64
+    log_posthash_coverage: false
+  insertion_depth_gate:
+    enabled: false
+    relative_threshold: 0.15
+    alpha_threshold: 0.05
+  error_gaussian_prune:
+    enabled: false
+    relative_depth_threshold: 0.15
+    alpha_threshold: 0.05
+    min_depth_confidence: 0.05
+    responsibility_threshold: 0.8
+    min_replacement_hits: 2
+    require_query_attribution: true
+  post_optimization_seam_check:
+    enabled: true
+  geometry_validation:
+    enabled: true
+    tolerance: 1.0e-05
+    rollback_on_failure: true
+  robust_loop:
+    mode: dcs
+    dcs_phi: 25.0
+    transactional: true
+    min_commit_dcs_scale: 0.05
+    max_nonloop_objective_ratio: 1.02
+    nonloop_objective_tolerance: 1.0e-06
+    path_max_rotation_deg: 45.0
+    path_max_translation: 5.0
+    path_max_log_scale: 1.0986122887
+    commit_gate: innovation
+    chi2:
+      probability: 0.99
+      rotation_sigma_deg: 2.0
+      translation_sigma_depth_ratio: 0.05
+      log_scale_sigma: 0.05
+      max_dense_median_residual_deg: 3.0
+      min_dcs_scale: 0.0
+      max_rotation_correction_deg_per_sqrt_window: 20.0
+      path_max_translation_depth_ratio: 2.0
+    allow_intra_submap_loops: true
+  hierarchical_submaps:
+    enabled: true
+    windows_per_submap: 8
+    shared_boundary_nodes: 1
+    local_camera_model: se3_shared_scale
+    compress_frozen_dense_factors: true
+  global_graph:
+    optimization_enabled: true
+    node_mode: keyframe_sim3
+    optimization_trigger: periodic_and_loop
+    factor_mode: dense_spherical
+    sampling: fibonacci_depth_filtered
+    iterations: 8
+    damping: 0.0001
+    lm_max_trials: 6
+    lm_acceptance_eta: 0.0001
+    lm_damping_min: 1.0e-08
+    lm_damping_max: 1.0e8
+    lm_diagonal_floor: 1.0e-06
+    pcg_iterations: 64
+    pcg_tolerance: 1.0e-06
+    dense_linearization_chunk_size: 512
+    analytic_dense_linearization: true
+    restrict_objective_to_active_factors: true
+    normalize_dense_information_by_count: true
+    dense_information_reference_count: 64
+    recent_windows: 32
+    optimization_start_nodes: 6
+    optimization_interval_edges: 3
+    active_nodes: 6
+    allow_boundary_matching_fallback: false
+    expected_overlap_frames: 2
+    enforce_exact_overlap: true
+    chunk_stride:
+      target_index: 2
+      holdout_stride: 5
+      irls_iterations: 5
+    skip_edge:
+      enabled: false
+      num_queries: 2048
+      temperature: 0.07
+      query_chunk_size: 32
+      fibonacci_oversample_factor: 8
+      use_spherical_area_correction: true
+      forward_backward: true
+      fb_tolerance_deg: 1.0
+      min_factor_weight: 0.01
+      subpixel_refine_radius: 1
+    overlap_num_queries: 4096
+    factor_queries_per_direction: 2048
+    max_dense_factors_per_edge: 4096
+    min_dense_factors: 32
+    fibonacci_oversample_factor: 8
+    fibonacci_seed: 123
+    min_depth: 0.05
+    max_depth: 20.0
+    sky_threshold: 0.6
+    min_match_cosine: 0.45
+    max_match_entropy: 0.95
+    min_factor_weight: 0.01
+    forward_backward: true
+    fb_tolerance_deg: 1.0
+    target_area_correction: true
+    source_area_reweight: false
+    s2_huber_delta_deg: 1.0
+    depth_factor_weight: 0.1
+    min_overlap_points: 32
+    max_overlap_points: 4096
+    max_overlap_residual: 0.35
+    min_overlap_inlier_ratio: 0.35
+    umeyama_irls_iterations: 5
+    umeyama_huber_delta: null
+    max_scale_change: 2.5
+    allow_unaligned_fallback: false
+    periodic_scale_mode: free
+    periodic_submap_node_fix: true
+    translation_whitening: baseline
+    translation_whitening_min_baseline: 0.05
+    covisibility_edges:
+      enabled: true
+      min_window_gap: 2
+      max_window_gap: 5
+      max_center_distance_ratio: 0.75
+      max_edges_per_window: 2
+      max_verified_candidates: 4
+      use_depth: true
+      depth_factor_weight: 0.1
+      max_rotation_disagreement_deg: 5.0
+      max_translation_disagreement_ratio: 0.25
+      max_scale_disagreement: 1.25
+      verification:
+        mode: legacy
+        min_matches: 64
+        max_matches: 512
+        min_inlier_ratio: 0.3
+        max_alignment_residual: 0.35
+      consistency_gate: innovation
+    structure_ba:
+      enabled: true
+      periodic_mode: replace
+      track_source: both
+      max_tracks_per_node: 200
+      bearing_sigma_deg: 0.5
+      depth_prior_sigma: 0.1
+      active_nodes: 12
+      max_covisible_nodes: 4
+      max_iterations: 8
+      linear_solver: auto
+      loop_pass: true
+      loop_neighborhood_nodes: 3
+      bearing_noise:
+        mode: detection_domain
+        pixel_sigma: 1.0
+    whitening:
+      enabled: true
+      map_scale_fusion:
+        enabled: false
+      dump_link_covariances: true
+      bearing_noise:
+        mode: detection_domain
+        pixel_sigma: 4.33
+      sim3_systematic:
+        translation_depth_ratio: 0.053
+        rotation_deg: 1.06
+        log_scale: 0.01
+    keyframe_graph:
+      keyframe_views: all
+      intra_edge_information: ba_v2_covariance
+      covariance_information_scale: 1.0
+      shared_frame_scale_sigma: 0.05
+  loop_closure:
+    insert_pose_factor: true
+    descriptor:
+      mode: so3_sh_gram
+      max_degree: 6
+      num_samples: 2048
+      store_fp16: true
+    retrieval:
+      method: bow
+      top_k: 20
+      candidate_nms_radius: 2
+      max_verified_candidates: 3
+      max_accepted_loops: 1
+    verification:
+      mode: spherical_so3
+      rotation_inlier_threshold_deg: 2.0
+      min_rotation_inlier_ratio: 0.35
+      min_spherical_coverage_bins: 6
+      coverage_latitude_bins: 3
+      coverage_longitude_bins: 4
+      max_rotation_consistency_deg: 3.0
+      max_normalized_alignment_residual: 0.1
+    bow:
+      vocabulary_path: weights/vocabulary.npz
+      min_normalized_score: 0.3
+      min_raw_score: 0.01
+      min_reference_score: 0.05
+      eta_normalization: true
+      island_max_gap: 3
+      temporal_consistency: 1
+      solid_angle_tf: true
+      max_keypoints: 1024
+      yaw_check:
+        enabled: false
+        bins: 36
+        min_peak_fraction: 0.2
+    bow_verification:
+      matcher: sphereglue
+      min_matches: 48
+      min_inliers: 32
+      min_match_confidence: 0.2
+      ransac_iterations: 256
+      inlier_threshold_ratio: 0.05
+      min_inlier_ratio: 0.35
+      min_spherical_coverage_bins: 4
+      max_scale_change: 2.5
+    top_k: 5
+    exclude_recent_windows: 5
+    min_retrieval_score: 0.35
+    min_match_cosine: 0.45
+    min_matches: 64
+    max_matches: 512
+    min_inlier_ratio: 0.3
+    max_alignment_residual: 0.35
+    max_scale_change: 2.5
+    coincident_translation_threshold: 0.15
+    coincident_rotation_residual_deg: 2.0
+    rotation_ransac_iterations: 128
+  keyframe_selection:
+    enabled: true
+    min_gap: 2
+    max_gap: 6
+    score_threshold: 0.45
+    descriptor_weight: 0.35
+    coverage_weight: 0.2
+    parallax_weight: 0.3
+    residual_weight: 0.15
+    translation_depth_ratio: 0.05
+    rotation_deg: 10.0
+  voxel_fusion:
+    voxel_sizes:
+    - 0.023
+    - 0.047
+    - 0.094
+    - 0.19
+    min_confidence: 0.05
+    min_opacity: 0.02
+    max_total_gaussians: 3000000
+    coverage_aware_budget: true
+    coverage_coarse_cell_size: 0.64
+  map_optimization:
+    strategy: pfgs360_full_50_50
+    renderer: gsplat360
+    steps_per_window: 250
+    recent_window_count: 3
+    sample_observations_per_step: 1
+    sampler: shuffled_cycle
+    photometric_only: true
+    optimize_skybox: false
+    gaussian_lr: 0.002
+    separate_gaussian_lrs: true
+    xyz_lr: 0.00016
+    feature_lr: 0.0025
+    sh_rest_lr: 0.000125
+    opacity_lr: 0.05
+    scaling_lr: 0.005
+    rotation_lr: 0.001
+    scale_gaussian_parameter_updates: true
+    rgb_l1_weight: 0.8
+    dssim_weight: 0.2
+    max_rgb_worsening: 0.005
+    pose_refine_enable: true
+    pose_lr: 0.0001
+    pose_prior_weight: 0.0
+    lazy_submap_transforms:
+      enabled: true
+    pose_grad_clip: 0.001
+    s2_loss_weight: 0.0
+    match_depth_loss_weight: 0.0
+    visible_neighbor_lr_scale: 0.0
+    extra_steps_on_loop: 20
+    loop_neighborhood_refinement: true
+    loop_neighborhood_submap_radius: 1
+    loop_seam_deduplication: true
+    final_steps: 0
+    seed: 123
+    camera_steps: 0
+    joint_steps: 50
+    optimize_all_gaussians: true
+    fixed_first_frame: true
+    joint_pose_lr: 2.0e-05
+    pose_grad_clip_value: 0.01
+    adam_eps: 1.0e-15
+    latter_half_sample_probability: 0.7
+    pfgs360:
+      state_storage_device: map
+      growth_source: refined_anchor
+      bootstrap_source: refined_anchor_all_views
+      growth_frame_policy: chunk_new_frames
+      validity_gate: pfgs360_official_sky_only
+      topology_refine_enabled: false
+      spherical_balance_sine: 0.8
+      spherical_balance_floor: 0.2
+      tangent_threshold: 0.008
+      depth_relative_threshold: 0.05
+      blur_threshold: 0.5
+      min_depth: 0.1
+      max_depth: 50.0
+      gncc_radius: 2
+      align_depth: true
+      patch_filter: true
+      filter_sky: true
+      query_responsibility_threshold: 0.8
+      min_reset_gaussians: 100
+      min_delete_gaussians: 100
+      scale_ratio_threshold: 10.0
+      phys_ratio_weight: 0.1
+      phys_ratio_every: 10
+      distortion_weight: 0.01
+      opacity_regularizer_weight: 0.01
+      scale_regularizer_weight: 0.01
+      frame_scope: recent_chunks
+      sampling_policy: uniform
+      gaussian_update_scope: all_render_contributors
+      visibility_threshold: 0.0
+      fusion_v2:
+        enabled: true
+        residual_admission: false
+        visibility_fusion: false
+        hash_dedup: true
+        dia_covisible_frames: 2
+        refiner_post_alignment: false
+        refiner_global_context: false
+        two_stage_sim3: false
+        align_refined_anchors: true
+      active_set:
+        enabled: true
+        selection: footprint
+      world_voxel_fusion:
+        enabled: true
+      multiview_consistency:
+        admission:
+          enabled: false
+        densify:
+          enabled: false
+        prune:
+          enabled: false
+      sky_occluder_cleanup:
+        enabled: true
+        sky_threshold: 0.6
+        responsibility_threshold: 0.8
+        reset_opacity: 0.01
+        query_frames: all
+        max_query_views: 64
+      opacity_regularizer_scope: photometric_dominant
+      low_opacity_prune:
+        enabled: true
+        threshold: 0.005
+  amb3r_backend:
+    enabled: true
+MapRepresentation:
+  mode: anchor_scaffold_panorama
+  gaussian_parameterization: traditional_3dgs
+BackendOptimization:
+  enabled: true
+  sh_degree: 2
+  ReSplatGlobal:
+    gaussian_scope: owner_window_visible
+    pose_refine_enable: true
+    random_observation_per_iter: true
+    sample_observations_per_step: 1
+Mapping:
+  lr: 0.002
+  max_seeds_per_keyframe: 0
+  min_depth_confidence: 0.0
+  sky_mask_enable: true
+  sky_mask_source: panovggt_head
+SkyBox:
+  enabled: false
+  type: cubemap
+  resolution: 512
+  init_from_first_keyframe: true
+  optimize: false
+  optimization_mask_enable: false
+  force_sky_render: false
+  init_fallback_to_full_image: false
+  lr: 0.01
+Training:
+  panorama_render_mode: pfgs360_gsplat
+  pfgs360_render_mode: RGB+ED
+  pfgs360_rasterize_mode: antialiased
+  pfgs360_packed: false
+  pfgs360_radius_clip: 0.0
+  pfgs360_near_plane: 0.01
+  pfgs360_far_plane: 100000.0
+  pfgs360_absgrad: false
+  pfgs360_distloss: true
+Renderer:
+  allow_smoke_fallback: false
+  extra_gsplat360_roots: []
+WeightsAndBiases:
+  enabled: true
+  project: PanoGS-SLAM
+  mode: offline
+  run_name: barbershop
+  tags:
+  - PanoGS-SLAM
+  - ob3d
+  group: PanoGS-SLAM
+  runtime_log_preset: slam_core_visuals
+Visualization:
+  enabled: true
+  save_local: true
+  log_every: 20
+  save_kf_opt: true
+  kf_opt_log_every: 1
+  post_opt_all_frames: true
+  post_opt_log_depth: false
+  per_frame_every: -1
+Results:
+  save_dir: outputs/barbershop
+  kf_render_format: png
+  render_final_all_frames: true
+  save_final_checkpoint: true
+  final_image_metrics: pfgs360_official
+  save_final_ply: false
+  final_all_frames_max_width: 1600
+  heldout_eval:
+    enabled: true
+    every_n: 8
+    offset: 4
+  rebuttal_protocol_export: true
+TrajectoryEvaluation:
+  ate_mode: both
+BackendFeedback:
+  enabled: false
+RuntimeProfiling:
+  enabled: true
+  path: runtime_profile.jsonl
+SkySphere:
+  enabled: true
+  anchor: camera
+  num_gaussians: 65536
+  bootstrap_chunks: 10
+  optimize_all_chunks: true
+  optimize_steps_per_chunk: 20
+  sky_threshold: 0.6
+  sh_degree: 0
+  radius_scene_multiplier: 8.0
+  radius_camera_multiplier: 16.0
+  initialization: fibonacci
+  exclude_from_geometry: true
+  feature_lr: 0.002
+  sh_rest_lr: 0.0001
+  opacity_lr: 0.001
+  scaling_lr: 0.0001
+  rotation_lr: 0.0001
+  alpha_coverage_weight: 0.05
+  warmup_steps_per_chunk:
+  - 200
+  - 100
+  - 100
+  - 100
+  - 100

@@ -1,0 +1,185 @@
+stage: 1
+task: spherical_selfi_adapter
+experiment_name: stage1_adapter_panovggt_ft_v3b
+image:
+  height: 504
+  width: 1008
+panovggt:
+  synthetic: false
+  backbone: panovggt
+  repo_path: external/PanoVGGT
+  config_path: weights/panovggt.yaml
+  checkpoint: weights/panovggt.pt
+  class_path: panovggt.models.panovggt_model.PanoVGGTModel
+  model_kwargs: {}
+  freeze: true
+  use_no_grad: true
+  strict_checkpoint: false
+  skip_dinov2_pretrain: true
+  attention_backend: auto
+  pose_convention: c2w
+  depth_convention: euclidean_ray_depth
+  stage_hooks:
+  - aggregator.decoder.8
+  - aggregator.decoder.16
+  - aggregator.decoder.24
+  - aggregator.decoder.34
+  feature_keys:
+  - null
+  - null
+  - null
+  - null
+  token_hw:
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  - - 36
+    - 72
+  token_start_idx:
+  - 5
+  - 5
+  - 5
+  - 5
+  in_channels:
+  - 1024
+  - 1024
+  - 1024
+  - 1024
+adapter:
+  type: dpt
+  hidden_dim: 128
+  out_dim: 24
+  use_circular_padding: true
+  norm_output: true
+  reassemble_sizes:
+  - - 144
+    - 288
+  - - 72
+    - 144
+  - - 36
+    - 72
+  - - 18
+    - 36
+  fusion_output_size:
+  - 504
+  - 1008
+  cross_view:
+    enabled: true
+    level: 2
+    dim: 256
+    layers: 2
+    heads: 4
+    mlp_ratio: 2.0
+  confidence_head: true
+dataset:
+  kind: wid3r_pano
+  wid3r_root: external/Wid3R
+  views_per_sample: 4
+  image_height: 504
+  image_width: 1008
+  anchor_first_view: true
+  length:
+    train: 100000
+    val: 64
+  sources:
+  - name: PAR
+    class: ParAirsim360
+    weight: 40
+    kwargs:
+      data_root: datasets/PAR_Airsim360_data
+      label: PAR
+      holdout_every: 20
+      temporal_prob: 0.3
+  - name: UE58
+    class: ParAirsim360
+    weight: 10
+    val: false
+    kwargs:
+      data_root: datasets/ue58_new6
+      label: UE58
+      holdout_every: 20
+      temporal_prob: 0.3
+  - name: Holo360D
+    class: Holo360DCache
+    weight: 50
+    kwargs:
+      data_root: datasets/Holo360D_1008x504
+      raw_root: datasets/Holo360D/raw
+      split: train
+      holdout_every: 15
+      temporal_prob: 0.6
+correspondence:
+  source: gt
+  pair_mode: all_ordered
+  num_query_per_pair: 1024
+  sampling: cosine
+  min_depth: 0.05
+  max_depth: null
+  occlusion_rel_thresh: 0.03
+confidence:
+  stride: 4
+  occlusion_rel_thresh: 0.03
+  min_depth: 0.05
+matching:
+  mode: v2_coarse_fine
+  v2:
+    coarse_stride: 4
+    coarse_sigma_deg: 0.75
+    coarse_temperature: 0.05
+    coarse_weight: 1.0
+    dual_softmax: false
+    bidirectional: false
+    use_spherical_area_correction: true
+    fine_radius: 5
+    fine_jitter_px: 3.0
+    fine_sigma_px: 1.0
+    fine_temperature: 0.05
+    fine_weight: 1.0
+    fine_expected_weight: 0.1
+    max_queries: 6144
+    max_queries_per_pair: 512
+    query_chunk_size: 64
+    gradient_checkpointing: true
+loss:
+  spherical_match_weight: 1.0
+  confidence_weight: 0.2
+train:
+  batch_size: 3
+  num_workers: 4
+  lr: 0.0004
+  weight_decay: 0.0001
+  lr_schedule: cosine
+  warmup_steps: 100
+  amp: true
+  max_steps: 4000
+  resume: outputs/adapter_initial/checkpoints/latest.pt
+  log_interval: 20
+  save_interval: 250
+  val_interval: 250
+  max_val_batches: 4
+  output_dir: outputs/adapter
+  grad_clip: 1.0
+  seed: 1234
+WeightsAndBiases:
+  enabled: true
+  project: PanoGS-SLAM
+  entity: null
+  run_name: stage1_adapter_panovggt_ft_v3b
+  mode: offline
+  log_every: 50
+  tags:
+  - stage1
+  - spherical-selfi-adapter
+  - panovggt-ft-ckpt12
+  - gt-correspondence
+  - v2-coarse-fine
+  - cross-view
+  - covisibility
+Visualization:
+  enabled: true
+  interval: 500
+  max_matches: 80
+  save_dir: visualizations
