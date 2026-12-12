@@ -48,14 +48,30 @@ def camera_overlay(image, poses, matrix, K, size):
         cv2.polylines(image, [path], False, color, thick, cv2.LINE_AA)
     for p in path[:-1:3]:
         cv2.circle(image, p, 4, (229, 255, 248), -1, cv2.LINE_AA)
-    corners = np.array([[-1, -.7, 1.3], [1, -.7, 1.3], [1, .7, 1.3], [-1, .7, 1.3]])
-    vertices = xyz[-1] + size * corners @ poses[-1, :3, :3].T
-    outline = project(vertices, matrix, K)
-    for color, thick in [((39, 26, 20), 7), ((255, 164, 80), 4)]:
-        cv2.polylines(image, [outline], True, color, thick, cv2.LINE_AA)
-        for p in outline:
-            cv2.line(image, p, path[-1], color, thick, cv2.LINE_AA)
-    cv2.circle(image, path[-1], 8, (255, 182, 90), -1, cv2.LINE_AA)
+    center = tuple(path[-1])
+    camera = poses[-1, :3, :3]
+    radius = int(np.clip(K[0, 0] * size / (matrix[2, :3] @ xyz[-1] + matrix[2, 3]), 19, 31))
+    cv2.circle(image, center, radius + 3, (32, 21, 18), -1, cv2.LINE_AA)
+    cv2.circle(image, center, radius, (133, 62, 25), -1, cv2.LINE_AA)
+    cv2.circle(image, center, radius, (255, 181, 84), 3, cv2.LINE_AA)
+
+    # Orthographic projection of meridians and parallels on the visible hemisphere.
+    t = np.linspace(0, 2 * np.pi, 129)
+    x, y = np.cos(t), np.sin(t)
+    curves = [np.stack([x * np.cos(a), y, x * np.sin(a)], 1)
+              for a in np.arange(4) * np.pi / 4]
+    for h in (-.52, 0., .52):
+        r = math.sqrt(1 - h * h)
+        curves.append(np.stack([r * x, np.full_like(x, h), r * y], 1))
+    for curve in curves:
+        local = curve @ camera.T @ matrix[:3, :3].T
+        pixels = np.rint(path[-1] + radius * local[:, :2]).astype(np.int32)
+        visible = local[:, 2] <= 0
+        boundaries = np.flatnonzero(visible[:-1] != visible[1:]) + 1
+        for start, stop in zip([0, *boundaries], [*boundaries, len(pixels)]):
+            strip = pixels[start:stop]
+            if len(strip) > 1 and visible[start]:
+                cv2.polylines(image, [strip], False, (255, 198, 109), 2, cv2.LINE_AA)
 
 
 @torch.no_grad()

@@ -51,13 +51,9 @@ span+span i{background:#ffab59}
 main{max-width:1100px}
 section{padding:clamp(56px,6vw,96px) 0}
 section+section{border-top:1px solid var(--line)}
-.split{display:grid;grid-template-columns:30% 1fr;gap:7%}
 h2{font-size:clamp(34px,3.5vw,55px);letter-spacing:-.055em;line-height:1.1}
 h3{letter-spacing:-.035em;line-height:1.3;font-size:23px;margin:10px 0}
-main p,aside,main small,.figure figcaption{color:var(--sub)}
-.lead{font-size:clamp(22px,2vw,29px);letter-spacing:-.034em;line-height:1.38;font-weight:500;color:var(--ink);margin-bottom:18px}
-details{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
-summary{font-weight:650;cursor:pointer;color:var(--green)}
+main p,main small,.figure figcaption{color:var(--sub)}
 #abstract p{margin-top:12px}
 .figure{margin:40px auto}
 .figure a{display:block;cursor:zoom-in}
@@ -66,9 +62,7 @@ summary{font-weight:650;cursor:pointer;color:var(--green)}
 .figure:last-child{margin-bottom:0}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
 article{border-top:2px solid #98cebe;padding-top:15px}
-article p,aside{font-size:16px}
-aside{margin-top:32px;background:#eff7f4;padding:22px 28px;border-left:3px solid var(--green)}
-aside strong{display:block;color:var(--green);margin-bottom:5px}
+article p{font-size:16px}
 .measure{max-width:760px;margin:20px 0 28px}
 .switch button{color:var(--green);border:1px solid var(--line)}
 .switch [aria-pressed=true],.switch button:hover,#copy:hover{background:var(--green);color:white}
@@ -95,7 +89,6 @@ h1{font-size:clamp(42px,10vw,78px)}
 .subtitle{max-width:580px;margin:16px auto 20px;font-size:clamp(22px,4vw,30px)}
 .people{margin:auto}
 .actions{justify-content:center;margin-top:20px}
-.split{grid-template-columns:1fr;gap:24px}
 .steps{grid-template-columns:1fr;gap:20px}
 footer div{flex-direction:column;align-items:flex-start}
 }
@@ -117,3 +110,38 @@ main{font-size:16px}
 td,th{padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+header .eyebrow{margin:15px 0 3px}
+#abstract{max-width:96ch;margin-top:25px}
+.cite-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.cite-title #copy{margin:0}
+#explorer{border-radius:18px;overflow:hidden;background:#0b131a;color:#effffc}
+#stage{position:relative;aspect-ratio:5/3}
+#stage canvas,#preview{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage canvas,#explorer:not(.active) .tools,.active #preview{visibility:hidden}
+.active #stage canvas{visibility:visible}
+#route{pointer-events:none}
+#cloud{cursor:grab;touch-action:none;outline-offset:-4px}
+#cloud:active{cursor:grabbing}
+#scene-status{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);padding:6px 15px;width:max-content;max-width:92%;background:#08141ce6;color:white;text-align:center;border-radius:12px;font-size:14px}
+.map-bar,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-bar{justify-content:space-between;padding:15px 22px;border-block:1px solid #ffffff21;background:#10222b;font-size:15px}
+#count{display:block;font:12px/1.6 var(--mono);color:#a5bfc4}
+.tools button{height:38px;min-width:38px;border-radius:20px;border:1px solid #ffffff40;font-size:14px;padding:0 13px}
+.tools #zoom-in,.tools #zoom-out{padding:0;font-size:21px}
+.tools button:hover,.tools [aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#174541}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:18px}
+.scenes button{overflow:hidden;padding:0 0 10px;font-size:15px;font-weight:600;border:2px solid transparent;border-radius:10px;background:#15242d}
+.scenes [aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#123431}
+.scenes button:hover{border-color:#74aa9e}
+.scenes img{width:100%;height:auto;display:block;background:#0b131a}
+.scenes span{display:block;font:11px/1.5 var(--mono);color:#a5bfc4;margin-top:8px}
+.map-note{font-size:15px;margin:16px 0 58px;max-width:86ch}
+@media(max-width:700px){
+.scenes{display:flex;overflow-x:auto;padding:12px;gap:8px;scroll-snap-type:x proximity}
+.scenes button{flex:0 0 124px;scroll-snap-align:center;font-size:14px}
+.map-bar{padding:12px;font-size:14px}
+.tools{gap:5px}
+.tools button{font-size:13px;padding:0 9px}
+#stage{aspect-ratio:4/3}
+#scene-status{font-size:12px}
+}
