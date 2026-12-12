@@ -19,7 +19,7 @@ nav div{gap:clamp(14px,3vw,42px)}
 .brand{font-weight:650;gap:10px;letter-spacing:-.04em;text-decoration:none;color:white;font-size:19px}
 header a{text-decoration:none}
 .intro{display:grid;grid-template-columns:.82fr 1.18fr;gap:4%;align-items:center;padding:clamp(58px,6vw,100px) 0 clamp(68px,7vw,115px)}
-.eyebrow,.steps b{font:600 12px/1.6 var(--mono);color:var(--green);text-transform:uppercase;letter-spacing:.105em;margin-bottom:15px}
+.steps b{font:600 12px/1.6 var(--mono);color:var(--green);letter-spacing:.105em}
 h1 span{color:var(--mint)}
 h1,h2,h3,.subtitle{text-wrap:balance}
 h1{font-size:clamp(44px,5.55vw,86px);letter-spacing:-.07em;line-height:1.03;font-weight:650;white-space:nowrap}
@@ -57,7 +57,9 @@ main{max-width:1100px}
 section{padding:clamp(56px,6vw,96px) 0}
 section+section{border-top:1px solid var(--line)}
 h2{font-size:clamp(34px,3.5vw,55px);letter-spacing:-.055em;line-height:1.1}
-h3{letter-spacing:-.035em;line-height:1.3;font-size:23px;margin:10px 0}
+h3{letter-spacing:-.035em;line-height:1.3;font-size:clamp(23px,2.1vw,32px)}
+.steps h3{font-size:23px;margin:10px 0}
+h2+h3{margin-top:clamp(24px,2.5vw,36px)}
 main p,main small,.figure figcaption{color:var(--sub)}
 #abstract p{margin-top:12px}
 .figure{margin:40px auto}
@@ -103,7 +105,7 @@ footer div{flex-direction:column;align-items:flex-start}
 nav{height:62px}
 nav .brand{font-size:0;gap:0}
 .nav-paper,.player figcaption span:last-child{display:none}
-nav div{gap:16px;font-size:14px}
+nav div{gap:clamp(9px,3.6vw,16px);font-size:clamp(13px,3.8vw,14px)}
 .intro{padding-top:38px;gap:30px}
 .actions a,.switch button,.tabs button{font-size:13px;padding:8px 12px;gap:6px}
 .tabs{padding:6px}
@@ -111,14 +113,13 @@ nav div{gap:16px;font-size:14px}
 .switch button{padding:7px 10px}
 #controls{padding:2px 9px 6px}
 .player figcaption{justify-content:center;font-size:12px;top:calc(100% + 12px)}
-.eyebrow{font-size:11px}
 main{font-size:16px}
 .figure{margin:26px auto}
 td,th{padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 #abstract{max-width:96ch;margin-top:25px}
-.cite-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.cite-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .cite-title #copy{margin:0}
 #explorer{border-radius:18px;overflow:hidden;background:#0b131a;color:#effffc}
 #stage{position:relative;aspect-ratio:5/3}

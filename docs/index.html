@@ -16,7 +16,7 @@
 <header id="top">
 <nav class="wide" aria-label="Main">
 <a class="brand" href="#top"><img width="40" height="40" src="mark.svg" alt="">PanoGS-SLAM</a>
-<div><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#cite">Cite</a></div>
+<div><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#cite">Citation</a></div>
 <a class="nav-paper" href="assets/paper.pdf">Paper ↗</a>
 </nav>
 <div class="intro wide">
@@ -52,14 +52,14 @@
 </header>
 <main>
 <section id="overview">
-<p class="eyebrow">01 / Abstract</p><h2>Overview</h2>
+<h2>Overview</h2>
 <div id="abstract"><p>Panoramic 3D Gaussian Splatting (3DGS) SLAM combines 360° environmental perception with high-quality Gaussian map reconstruction, supporting robotics and autonomous navigation. However, existing 3DGS-SLAM methods formulate geometric constraints under the pinhole camera model and fail to capture the spherical camera geometry of panoramic images. Directly transferring them to panoramic inputs causes pose and geometry errors that accumulate over long sequences, leading to severe pose and scale drift.</p>
 <p>To address these challenges, we present PanoGS-SLAM for camera pose estimation and globally consistent Gaussian map reconstruction from unposed panoramic streams. Given overlapping 360° image windows, the panoramic recurrent frontend combines feed-forward initialization and recurrent rendering feedback for efficient local submap refinement. To capture spherical camera geometry, a spherical bundle adjustment is developed to minimize tangent-space residuals on the viewing sphere, preventing spherically varying distortions from degrading intra-window pose and geometry. To suppress errors over long sequences, the backend builds a factor graph from verified cross-window correspondences and refines global window poses under spherical reprojection constraints, reducing pose and scale drift while preserving global consistency.</p>
 <p>Experiments on synthetic and real-world indoor and outdoor benchmarks demonstrate accurate camera tracking and high-quality novel-view synthesis.</p></div>
 
 </section>
 <section id="method">
-<p class="eyebrow">02 / Method</p><h2>From a 360° stream to a global map</h2>
+<h2>Method</h2>
 <figure class="figure"><a href="assets/framework.png"><img width="2250" height="852" src="assets/framework.png" loading="lazy" alt="Paper architecture. Overlapping panoramic windows pass through initialization, spherical bundle adjustment, recurrent Gaussian refinement, cross-window alignment and graph optimization."></a></figure>
 <div class="steps">
 <article><b>01</b><h3>Estimate local geometry</h3><p>Predict poses and depth for overlapping panoramas. Spherical bundle adjustment jointly refines poses, matched-point depths and per-frame depth scales using tangent-space residuals on the unit sphere.</p></article>
@@ -69,7 +69,8 @@
 
 </section>
 <section id="results">
-<p class="eyebrow">03 / Experiments</p><h2>Explore the Gaussian maps</h2>
+<h2>Results</h2>
+<h3>Explore the Gaussian maps</h3>
 <p class="measure" id="gestures">Each map replays its reconstruction: Gaussians appear at the frame where the mapper created them, newly added ones glow mint, and the orange sphere follows the 360° camera. Drag the timeline to scrub. Drag the view to orbit at any time, scroll or pinch to zoom, and use Shift-drag or two fingers to pan.</p>
 <div id="explorer">
 <div id="stage">
@@ -107,7 +108,7 @@
 </div>
 </div>
 <p class="map-note">These cutaways show a cropped, compressed subset of each final map with view-independent colors. The accelerated replay reveals the globally optimized Gaussians and camera path in the order they were created. It omits intermediate poses before global optimization and Gaussians that were pruned during mapping.</p>
-<h2>Tracking and novel views</h2>
+<h3>Tracking and novel views</h3>
 <p class="measure">Results from Tables 1 and 2 of the paper. Camera trajectories are aligned by a global Sim(3) transform. Rendering scores use held-out panoramas. These are benchmark averages for the paper implementation. <a href="https://github.com/WillLan/PanoGS-SLAM/blob/main/VALIDATION.md">Read the separate release checks</a> for run-to-run differences and the retrieval vocabulary’s use of OB3D and RaR images.</p>
 <div class="switch" aria-label="Benchmark subset">
 <button aria-pressed="true" data-set="0">OB3D indoor</button><button aria-pressed="false" data-set="1">OB3D outdoor</button><button aria-pressed="false" data-set="2">RaR</button>
@@ -122,9 +123,8 @@
 <figure class="figure"><a href="assets/sub_pose.png"><img loading="lazy" src="assets/sub_pose.png" alt="Four comparison plots of camera trajectories on OB3D and RaR with color-coded absolute trajectory error"></a><figcaption>Estimated camera paths on OB3D and RaR. Color shows absolute trajectory error. Select any figure to enlarge it.</figcaption></figure>
 </section>
 <section id="cite">
-<p class="eyebrow">04 / Citation</p>
-<div class="cite-title"><h2>BibTeX</h2><button id="copy">Copy citation</button></div>
-<pre><code>@inproceedings{lan2027panogsslam,
+<div class="cite-title"><h2>Citation</h2><button id="copy">Copy citation</button></div>
+<pre aria-label="BibTeX"><code>@inproceedings{lan2027panogsslam,
   title = {{PanoGS-SLAM}: Globally Consistent 3D Gaussian SLAM for Panoramic Streams},
   author = {Lan, Boyang and Zhang, Wenhao and Jiang, Lai and Guo, Yichen and Li, Fei and Dong, Sixuan and Wang, Yufeng and Xu, Mai},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
