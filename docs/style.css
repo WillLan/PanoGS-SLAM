@@ -123,6 +123,16 @@ header .eyebrow{margin:15px 0 3px}
 #cloud{cursor:grab;touch-action:none;outline-offset:-4px}
 #cloud:active{cursor:grabbing}
 #scene-status{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);padding:6px 15px;width:max-content;max-width:92%;background:#08141ce6;color:white;text-align:center;border-radius:12px;font-size:14px}
+#erp{position:absolute;left:14px;bottom:14px;width:clamp(150px,25%,300px);aspect-ratio:2/1;border-radius:9px;overflow:hidden;border:1px solid #ffffff4d;background:#07111a;box-shadow:0 8px 24px #0009;pointer-events:none}
+#erp div{position:absolute;inset:0;background-repeat:no-repeat}
+#erp span{position:absolute;left:7px;top:5px;font:600 10px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:white;text-shadow:0 1px 3px #000}
+#explorer:not(.active) #erp{visibility:hidden}
+.timeline{display:flex;align-items:center;gap:14px;padding:10px 22px;background:#0e1c24;border-top:1px solid #ffffff21}
+#explorer:not(.active) .timeline{visibility:hidden}
+.timeline button{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;font-size:14px}
+.timeline button:hover{border-color:var(--mint)}
+.timeline input{flex:1;min-width:60px;accent-color:var(--mint)}
+.timeline output{font:12px var(--mono);color:#a5bfc4;font-variant-numeric:tabular-nums;min-width:19ch;text-align:right}
 .map-bar,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .map-bar{justify-content:space-between;padding:15px 22px;border-block:1px solid #ffffff21;background:#10222b;font-size:15px}
 #count{display:block;font:12px/1.6 var(--mono);color:#a5bfc4}
@@ -144,4 +154,7 @@ header .eyebrow{margin:15px 0 3px}
 .tools button{font-size:13px;padding:0 9px}
 #stage{aspect-ratio:4/3}
 #scene-status{font-size:12px}
+#erp{left:8px;bottom:8px;width:38%}
+.timeline{padding:8px 12px;gap:9px}
+.timeline output{min-width:0;font-size:11px}
 }

@@ -69,15 +69,21 @@
 </section>
 <section id="results">
 <p class="eyebrow">03 / Experiments</p><h2>Explore the Gaussian maps</h2>
-<p class="measure" id="gestures">Drag to orbit, scroll or pinch to zoom, and use Shift-drag or two fingers to pan. The mint line traces the camera path. The orange sphere marks the final pose.</p>
+<p class="measure" id="gestures">Each map replays its reconstruction: Gaussians appear at the frame where the mapper created them, newly added ones glow mint, and the orange sphere follows the 360° camera. Drag the timeline to scrub. Drag the view to orbit at any time, scroll or pinch to zoom, and use Shift-drag or two fingers to pan.</p>
 <div id="explorer">
 <div id="stage">
 <img id="preview" loading="lazy" src="assets/maps/hall.jpg" alt="Holo360D · Indoor_002 · 1,246 frames">
 <canvas id="cloud" tabindex="0" aria-label="Interactive 3D Gaussian map" aria-describedby="gestures shortcuts"></canvas>
 <canvas id="route" aria-hidden="true"></canvas>
 <div id="scene-status" role="status" hidden></div>
+<div id="erp" aria-hidden="true" hidden><div></div><span>360° input</span></div>
 </div>
-<p id="shortcuts" class="sr">Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.</p>
+<div class="timeline">
+<button id="play-map" aria-label="Play reconstruction">▶</button>
+<input id="progress" type="range" min="0" max="1" step="1" value="0" aria-label="Reconstruction frame">
+<output id="frame-label" for="progress"></output>
+</div>
+<p id="shortcuts" class="sr">Use the arrow keys to rotate, plus and minus to zoom, Space to play or pause the reconstruction, and Home to reset.</p>
 <div class="map-bar">
 <div><strong id="scene-label">Holo360D · Indoor_002 · 1,246 frames</strong><span id="count"></span></div>
 <div class="tools">
@@ -95,11 +101,11 @@
 <img loading="lazy" width="240" height="144" src="assets/maps/pavilion.jpg" alt=""><span>OB3D</span>Pavillion</button>
 <button data-scene="bypath" data-caption="RaR · I_bypath · 86 frames" aria-pressed="false">
 <img loading="lazy" width="240" height="144" src="assets/maps/bypath.jpg" alt=""><span>RaR</span>I_bypath</button>
-<button data-scene="001" data-caption="Holo360D · Outdoor_001 · first 160 frames" aria-pressed="false">
-<img loading="lazy" width="240" height="144" src="assets/maps/001.jpg" alt=""><span>Holo360D</span>Outdoor_001</button>
+<button data-scene="001f" data-caption="Holo360D · Outdoor_001 · 1,565 frames" aria-pressed="false">
+<img loading="lazy" width="240" height="144" src="assets/maps/001f.jpg" alt=""><span>Holo360D</span>Outdoor_001</button>
 </div>
 </div>
-<p class="map-note">These cutaways show a cropped, compressed subset of each map with view-independent colors. The outdoor Holo360D example covers the first 160 frames.</p>
+<p class="map-note">These cutaways show a cropped, compressed subset of each final map with view-independent colors. The accelerated replay reveals the globally optimized Gaussians and camera path in the order they were created. It omits intermediate poses before global optimization and Gaussians that were pruned during mapping.</p>
 <h2>Tracking and novel views</h2>
 <p class="measure">Results from Tables 1 and 2 of the paper. Camera trajectories are aligned by a global Sim(3) transform. Rendering scores use held-out panoramas. These are benchmark averages for the paper implementation. <a href="https://github.com/WillLan/PanoGS-SLAM/blob/main/VALIDATION.md">Read the separate release checks</a> for run-to-run differences and the retrieval vocabulary’s use of OB3D and RaR images.</p>
 <div class="switch" aria-label="Benchmark subset">

@@ -14,11 +14,11 @@
 
 Training uses PAR / AirSim360, UE58 and [Holo360D](https://huggingface.co/datasets/ouou123/Holo360D) for the backbone and adapter. The Gaussian head and refiner use Holo360D training scenes and Omni360-Scene. Holo360D specifies CC BY-NC 4.0 for the dataset. Obtain datasets directly from their owners. Check permissions for each source and any derived models before distribution or commercial use.
 
-The paper and its figures are by Lan et al. The project page contains accelerated replays of estimated Gaussian maps with cutaway views, an input panorama, a spherical camera marker and trajectory overlays. The interactive maps and previews are spatially cropped, quantized reconstructions, with a subset of the Gaussians and view-independent colors. The following terms apply to the respective media separately from the source code.
+The paper and its figures are by Lan et al. The project page contains accelerated replays of estimated Gaussian maps with cutaway views, an input panorama, a spherical camera marker and trajectory overlays. The interactive maps and previews are spatially cropped, quantized reconstructions, with a subset of the Gaussians and view-independent colors. Their timelines include downsampled input panoramas. The following terms apply to the respective media separately from the source code.
 
 - Barbershop Interior (Blender Foundation) and Pavillion (Blender Demo, non-egocentric sequence) via [OB3D](https://github.com/gsisaoki/Omnidirectional_Blender_3D_Dataset), Ito et al. The adapted Barbershop clip, poster and Pavillion map and preview are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - O_lion and I_bypath, RaR, Li et al., [SPaGS](https://doi.org/10.1111/cgf.70171). The original authors retain their rights in the source imagery. Contact the dataset owners for reuse terms.
-- Indoor_002, Indoor_007 and the first 160 frames of Outdoor_001 from [Holo360D](https://huggingface.co/datasets/ouou123/Holo360D). The adapted maps and previews are shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- Indoor_002, Indoor_007 and Outdoor_001 from [Holo360D](https://huggingface.co/datasets/ouou123/Holo360D). The adapted maps and previews are shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
 No dataset archives are bundled.
 

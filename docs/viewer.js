@@ -14,21 +14,27 @@ uniform vec3 pivot;
 uniform vec2 viewport;
 uniform float distanceToPivot;
 uniform float focal;
+uniform float now;
+uniform float fade;
 out vec2 delta;
 out vec4 color;
 void main() {
   ivec2 p = ivec2(int(index & 511u) * 3, int(index >> 9));
   vec4 center = texelFetch(records, p, 0);
-  vec3 pos = view * (center.xyz - pivot) + vec3(0., 0., distanceToPivot);
+  vec4 b = texelFetch(records, p + ivec2(2,0), 0);
   gl_Position = vec4(2., 2., 2., 1.);
+  if (b.z > now) return;
+  vec3 pos = view * (center.xyz - pivot) + vec3(0., 0., distanceToPivot);
   if (pos.z < 0.02) return;
   float f = focal / pos.z;
   vec2 uv = pos.xy * f;
   if (any(greaterThan(abs(uv), 0.5 * viewport + vec2(180.)))) return;
   vec4 a = texelFetch(records, p + ivec2(1,0), 0);
-  vec4 b = texelFetch(records, p + ivec2(2,0), 0);
   uint rgb = uint(center.w);
-  color = vec4(vec3(rgb & 255u, (rgb >> 8) & 255u, rgb >> 16)/255., b.w);
+  // Gaussians created within the last fade interval glow mint and fade in.
+  float age = fade > 0. ? clamp((now - b.z) / fade, 0., 1.) : 1.;
+  vec3 base = vec3(rgb & 255u, (rgb >> 8) & 255u, rgb >> 16)/255.;
+  color = vec4(mix(vec3(.47,.93,.8), base, .3 + .7*age), b.w * (.35 + .65*age));
   mat3 covariance = mat3(a.x,a.y,a.z, a.y,a.w,b.x, a.z,b.x,b.y);
   vec3 jx = vec3(f,0.,-uv.x/pos.z) * view;
   vec3 jy = vec3(0.,f,-uv.y/pos.z) * view;
@@ -56,14 +62,19 @@ void main() {
 }`
 
 // Each record uses 17 bytes. Positions are linear, scales logarithmic,
-// quaternions use wxyz order and the last four channels store DC color and opacity.
-function decode(buffer, count) {
-  if (count < 1 || buffer.byteLength !== 17*count) throw Error('Invalid scene length')
+// quaternions use wxyz order and the next four channels store DC color and opacity.
+// 19-byte records append the frame at which the mapper created the Gaussian.
+function decode(buffer, count, stride=17) {
+  if (count < 1 || (stride !== 17 && stride !== 19) || buffer.byteLength !== stride*count) {
+    throw Error('Invalid scene length')
+  }
   const raw = new Uint8Array(buffer)
   const records = new Float32Array(1536 * Math.ceil(count/512) * 4)
   const xyz = new Float32Array(count*3)
+  const births = new Uint16Array(count)
   const scales = Float32Array.from({length:256}, (_,i) => 2**(i/8-42))
-  for (let i=0, p=0, t=0; i<count; i++,p+=17,t+=12) {
+  for (let i=0, p=0, t=0; i<count; i++,p+=stride,t+=12) {
+    if (stride === 19) records[t+10] = births[i] = raw[p+17] | raw[p+18]<<8
     for (let k=0;k<3;k++) {
       const j=p+2*k
       records[t+k]=xyz[3*i+k]=(raw[j]+256*raw[j+1])/65535-.5
@@ -83,7 +94,7 @@ function decode(buffer, count) {
     records[t+8]=d*g*sx+e*h*sy+f*j*sz
     records[t+9]=g*g*sx+h*h*sy+j*j*sz
   }
-  return {xyz,records}
+  return {xyz,records,births}
 }
 function renderer(gl) {
   const program = gl.createProgram()
@@ -101,6 +112,7 @@ function renderer(gl) {
   const uniform = key => gl.getUniformLocation(program,key)
   const matrix=uniform('view'), viewport=uniform('viewport'), center=uniform('pivot')
   const distance=uniform('distanceToPivot'), lens=uniform('focal')
+  const clock=uniform('now'), fadeLength=uniform('fade')
   gl.clearColor(.045,.076,.103,1)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
@@ -122,11 +134,13 @@ function renderer(gl) {
       if (gl.getError()!==gl.NO_ERROR) throw Error('Scene upload failed')
     },
     sort(order) { gl.bufferData(gl.ARRAY_BUFFER,order,gl.DYNAMIC_DRAW) },
-    draw(basis,focus,zoom,f,width,height,count) {
+    draw(basis,focus,zoom,f,width,height,count,now,fade) {
       gl.viewport(0,0,width,height)
       gl.uniform2f(viewport,width,height)
       gl.uniform1f(distance,zoom)
       gl.uniform1f(lens,f)
+      gl.uniform1f(clock,now)
+      gl.uniform1f(fadeLength,fade)
       gl.uniform3fv(center,focus)
       gl.uniformMatrix3fv(matrix,false,basis)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -142,6 +156,8 @@ const ctx=overlay.getContext('2d')
 const buttons=[...root.querySelectorAll('[data-scene]')]
 let gpu, worker, request, scene, current, ready=false, busy=false, pending
 let yaw, pitch, zoom, pivot, basis, f, redraw=0, pathPoints=[]
+let frame=0, visible=new Uint32Array(1), playing=false, tick=0, last=0, autoplay=false, inView=false
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
 function reset() {
   if (!scene) return
@@ -178,7 +194,8 @@ function draw() {
     overlay.height=canvas.height=h
   }
   f=Math.min(.9*w,1.5*h)
-  gpu.draw(basis,pivot,zoom,f,w,h,scene.count)
+  const end=scene.frames-1
+  gpu.draw(basis,pivot,zoom,f,w,h,scene.count,frame,frame<end ? Math.max(3,.03*end) : 0)
   pathPoints=scene.path.map(p=>{
     const x=p[0]-pivot[0], y=p[1]-pivot[1], z=p[2]-pivot[2]
     const dist=zoom+basis[2]*x+basis[5]*y+basis[8]*z
@@ -192,7 +209,8 @@ function drawPath() {
   if (el('path-button').getAttribute('aria-pressed')==='false') return
   ctx.beginPath()
   let connected=false
-  for (const p of pathPoints) {
+  const travelled=pathPoints.slice(0,Math.floor(frame)+1)
+  for (const p of travelled) {
     if (!p) {connected=false;continue}
     if (connected) ctx.lineTo(...p)
     else ctx.moveTo(...p)
@@ -205,7 +223,7 @@ function drawPath() {
     ctx.lineWidth=width*scale
     ctx.stroke()
   }
-  const end=pathPoints[pathPoints.length-1]
+  const end=travelled[travelled.length-1]
   if (!end) return
   ctx.save()
   ctx.translate(...end)
@@ -228,7 +246,50 @@ function status(text) {
   el('scene-status').textContent=text
   el('scene-status').hidden=!text
 }
+const format=n=>n.toLocaleString('en-US')
+function showInput(n) {
+  const erp=scene.erp
+  if (!erp) return
+  let lo=0, hi=erp.frames.length-1
+  while (lo<hi) {
+    const mid=(lo+hi+1)>>1
+    if (erp.frames[mid]<=n) lo=mid
+    else hi=mid-1
+  }
+  const cols=erp.cols, rows=Math.ceil(erp.frames.length/cols)
+  const x=cols>1 ? 100*(lo%cols)/(cols-1) : 0, y=rows>1 ? 100*Math.floor(lo/cols)/(rows-1) : 0
+  el('erp').firstElementChild.style.backgroundPosition=x+'% '+y+'%'
+}
+function seek(value) {
+  frame=clamp(value,0,scene.frames-1)
+  const n=Math.floor(frame)
+  el('progress').value=n
+  el('frame-label').value='Frame '+format(n+1)+' / '+format(scene.frames)
+  el('count').textContent=format(visible[n])+' / '+format(scene.count)+' Gaussians'
+  showInput(n)
+  update(false)
+}
+function play(on) {
+  playing=on && ready
+  cancelAnimationFrame(tick)
+  tick=0
+  el('play-map').textContent=playing ? 'Ⅱ' : '▶'
+  el('play-map').setAttribute('aria-label',playing ? 'Pause reconstruction' : 'Play reconstruction')
+  if (!playing) return
+  if (frame>=scene.frames-1) seek(0)
+  last=performance.now()
+  tick=requestAnimationFrame(step)
+}
+function step(time) {
+  // Long sequences play faster so each replay takes between 10 and 24 seconds.
+  const rate=(scene.frames-1)/clamp(scene.frames/8,10,24)
+  seek(frame+rate*Math.min(time-last,100)/1000)
+  last=time
+  if (frame>=scene.frames-1) play(false)
+  else tick=requestAnimationFrame(step)
+}
 function fallback(error) {
+  play(false)
   ready=false
   worker?.terminate()
   worker=null
@@ -239,6 +300,8 @@ function fallback(error) {
 async function select(button) {
   request?.abort()
   pointers.clear()
+  play(false)
+  autoplay=false
   request=new AbortController()
   const {signal}=request
   worker?.terminate()
@@ -247,6 +310,7 @@ async function select(button) {
   scene=pending=null
   busy=ready=false
   root.classList.remove('active')
+  el('erp').hidden=true
   for (const tile of buttons) tile.setAttribute('aria-pressed',String(tile===button))
   const src='assets/maps/'+button.dataset.scene
   el('preview').src=src+'.jpg'
@@ -268,7 +332,17 @@ async function select(button) {
     const [meta,data]=await Promise.all([read('.json','json'),read('.bin','arrayBuffer')])
     if (signal.aborted) return
     scene=meta
-    const {xyz,records}=decode(data,scene.count)
+    const {xyz,records,births}=decode(data,scene.count,scene.stride)
+    visible=new Uint32Array(scene.frames)
+    for (const b of births) visible[Math.min(b,scene.frames-1)]++
+    for (let i=1;i<visible.length;i++) visible[i]+=visible[i-1]
+    el('progress').max=scene.frames-1
+    if (scene.erp) {
+      const cols=scene.erp.cols, rows=Math.ceil(scene.erp.frames.length/cols)
+      const sheet=el('erp').firstElementChild.style
+      sheet.backgroundImage='url("'+src+'-erp.jpg")'
+      sheet.backgroundSize=100*cols+'% '+100*rows+'%'
+    }
     gpu.set(records)
     worker=new Worker('depth-sort.js')
     worker.onerror=event=>{ if (!signal.aborted) fallback(event.message) }
@@ -280,8 +354,11 @@ async function select(button) {
       if (!ready) {
         ready=true
         status('')
-        el('count').textContent=scene.count.toLocaleString('en-US')+' Gaussians'
         root.classList.add('active')
+        el('erp').hidden=!scene.erp
+        autoplay=!motion.matches && visible[0]<scene.count
+        seek(autoplay ? 0 : scene.frames-1)
+        if (autoplay && inView) { autoplay=false; play(true) }
       }
       update(false)
     }
@@ -341,6 +418,7 @@ canvas.onkeydown=e=>{
   else if (e.key==='+' || e.key==='=') magnify(.88)
   else if (e.key==='-') magnify(1.14)
   else if (e.key==='Home') reset()
+  else if (e.key===' ') { e.preventDefault(); play(!playing); return }
   else return
   e.preventDefault()
   pitch=clamp(pitch,.06,1.56)
@@ -354,8 +432,18 @@ el('path-button').onclick=e=>{
   btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'))
   drawPath()
 }
+el('play-map').onclick=()=>play(!playing)
+el('progress').oninput=e=>{
+  play(false)
+  autoplay=false
+  if (ready) seek(+e.currentTarget.value)
+}
 for (const button of buttons) button.onclick=()=>select(button)
 new ResizeObserver(()=>update(false)).observe(stage)
+new IntersectionObserver(entries=>{
+  inView=entries[entries.length-1].isIntersecting
+  if (inView && autoplay && ready) { autoplay=false; play(true) }
+},{threshold:.4}).observe(stage)
 const lazy=new IntersectionObserver(entries=>{
   if (!entries.some(e=>e.isIntersecting)) return
   lazy.disconnect()
