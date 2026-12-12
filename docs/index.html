@@ -61,9 +61,9 @@
 <p class="eyebrow">02 / Method</p><h2>From a 360° stream to a global map</h2>
 <figure class="figure"><a href="assets/framework.png"><img width="2250" height="852" src="assets/framework.png" loading="lazy" alt="Paper architecture. Overlapping panoramic windows pass through initialization, spherical bundle adjustment, recurrent Gaussian refinement, cross-window alignment and graph optimization."></a></figure>
 <div class="steps">
-<article><b>01</b><h3>Estimate local geometry</h3><p>Predict poses and depth for overlapping panoramas. Spherical bundle adjustment compares matched viewing directions in a tangent plane on the unit sphere.</p></article>
+<article><b>01</b><h3>Estimate local geometry</h3><p>Predict poses and depth for overlapping panoramas. Spherical bundle adjustment jointly refines poses, matched-point depths and per-frame depth scales using tangent-space residuals on the unit sphere.</p></article>
 <article><b>02</b><h3>Refine the Gaussians</h3><p>Render a panorama from the current submap. A recurrent updater uses the difference between this rendering and the input to refine the Gaussian representation.</p></article>
-<article><b>03</b><h3>Align the windows</h3><p>Verify correspondences across windows and optimize a global graph. Apply the corrections to camera poses and their associated Gaussians so revisits line up.</p></article>
+<article><b>03</b><h3>Align the windows</h3><p>Align each window to the global map and optimize its Sim(3) anchor using verified cross-window correspondences. Apply the corrections to camera poses and their associated Gaussians so revisits line up.</p></article>
 </div>
 
 </section>
@@ -115,7 +115,7 @@
 <table><caption class="sr">OB3D indoor</caption>
 <thead><tr><th>Method</th><th>ATE<sub>RMSE</sub> ↓</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>WS-PSNR ↑</th></tr></thead>
 <tbody></tbody></table></div>
-<small>* Perspective baselines adapted to panoramas. † Panoramic reconstruction baseline. Arrows indicate the better direction.</small>
+<small>* Perspective baselines adapted to panoramas. † PFGS360 after sequential reconstruction, before scene-specific post-optimization. Arrows indicate the better direction.</small>
 <figure class="figure"><a id="views" href="assets/sub_ob3d.png"><img loading="lazy" src="assets/sub_ob3d.png" alt="OB3D indoor and outdoor panoramic renderings alongside ground truth"></a>
 <figcaption id="view-caption">OB3D · Indoor and outdoor panoramas. Ground truth is shown in the rightmost column.</figcaption></figure>
 <figure class="figure"><a href="assets/sub_pose.png"><img loading="lazy" src="assets/sub_pose.png" alt="Four comparison plots of camera trajectories on OB3D and RaR with color-coded absolute trajectory error"></a><figcaption>Estimated camera paths on OB3D and RaR. Color shows absolute trajectory error. Select any figure to enlarge it.</figcaption></figure>

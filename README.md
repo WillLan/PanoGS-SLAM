@@ -12,7 +12,7 @@ PanoGS-SLAM estimates a moving camera's trajectory and builds a 3D Gaussian map 
 
 ### Implementation scope
 
-This repository contains the updated implementation. The paper describes dense correspondences, pose refinement at fixed depths, three refinement passes and a window graph. Here the fine-tuned PanoVGGT backbone feeds a Gaussian head and a six-step voxel refiner. SuperPoint and SphereGlue provide sparse matches. Spherical track bundle adjustment jointly updates poses, frame scales and inverse depths. The backend uses two-frame rendered-map alignment, an AMB3R submap graph, long-context constraints, bag-of-words loop retrieval and asynchronous photometric optimization. Paper tables refer to the published method. The provided loop vocabulary uses images from OB3D and RaR. See [validation](VALIDATION.md) for separate run comparisons.
+This repository contains the updated implementation. The paper describes dense correspondences, joint refinement of poses, matched-point depths and per-frame depth scales, three refinement passes and a window graph. Here the fine-tuned PanoVGGT backbone feeds a Gaussian head and a six-step voxel refiner. SuperPoint and SphereGlue provide sparse matches. Spherical track bundle adjustment jointly updates poses, frame scales and inverse depths. The backend uses two-frame rendered-map alignment, an AMB3R submap graph, long-context constraints, bag-of-words loop retrieval and asynchronous photometric optimization. Paper tables refer to the published method. The provided loop vocabulary uses images from OB3D and RaR. See [validation](VALIDATION.md) for separate run comparisons.
 
 ## Installation
 
