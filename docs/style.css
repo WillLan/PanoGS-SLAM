@@ -20,11 +20,16 @@ nav div{gap:clamp(14px,3vw,42px)}
 header a{text-decoration:none}
 .intro{display:grid;grid-template-columns:.82fr 1.18fr;gap:4%;align-items:center;padding:clamp(58px,6vw,100px) 0 clamp(68px,7vw,115px)}
 .eyebrow,.steps b{font:600 12px/1.6 var(--mono);color:var(--green);text-transform:uppercase;letter-spacing:.105em;margin-bottom:15px}
-header .eyebrow,h1 span{color:var(--mint)}
+h1 span{color:var(--mint)}
 h1,h2,h3,.subtitle{text-wrap:balance}
 h1{font-size:clamp(44px,5.55vw,86px);letter-spacing:-.07em;line-height:1.03;font-weight:650;white-space:nowrap}
-.subtitle{font-size:clamp(23px,2.15vw,34px);line-height:1.22;letter-spacing:-.035em;margin:20px 0 30px;color:#e3efed;font-weight:500}
-.people{font-size:clamp(15px,1.3vw,19px);max-width:31em;line-height:1.7;color:#deeaeb}
+.subtitle,.venue{font-size:clamp(23px,2.15vw,34px);line-height:1.22;letter-spacing:-.035em;font-weight:500}
+.subtitle{margin-top:20px;color:#e3efed}
+.venue{margin:10px 0 22px;color:var(--mint)}
+.people,.affiliation{font-size:clamp(15px,1.3vw,19px);line-height:1.7;color:#deeaeb}
+.people{max-width:31em}
+.identity small{display:block;margin-top:4px}
+.affiliation{margin-top:8px}
 sup{color:var(--mint);line-height:0}
 small,.player figcaption{font-size:13px;color:#afc3c7}
 .actions{gap:10px;margin-top:32px;flex-wrap:wrap}
@@ -86,7 +91,9 @@ dialog .zoom{max-width:none;max-height:none;cursor:zoom-out}
 .intro{grid-template-columns:1fr;gap:36px;padding:50px 0 80px;max-width:760px}
 .identity{text-align:center}
 h1{font-size:clamp(42px,10vw,78px)}
-.subtitle{max-width:580px;margin:16px auto 20px;font-size:clamp(22px,4vw,30px)}
+.subtitle,.venue{font-size:clamp(22px,4vw,30px)}
+.subtitle{max-width:580px;margin:16px auto 0}
+.venue{margin:8px 0 16px}
 .people{margin:auto}
 .actions{justify-content:center;margin-top:20px}
 .steps{grid-template-columns:1fr;gap:20px}
@@ -110,7 +117,6 @@ main{font-size:16px}
 td,th{padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
-header .eyebrow{margin:15px 0 3px}
 #abstract{max-width:96ch;margin-top:25px}
 .cite-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
 .cite-title #copy{margin:0}
