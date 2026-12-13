@@ -26,7 +26,12 @@
 <p class="venue">AAAI 2027</p>
 <p class="people">Boyang Lan, Wenhao Zhang, Lai Jiang<sup>∗</sup>, Yichen Guo<sup>∗</sup>, Fei Li, Sixuan Dong, Yufeng Wang, Mai Xu</p>
 <small>∗ Corresponding authors</small>
-<p class="affiliation">Beihang University</p>
+<p class="affiliation">Beihang University, Beijing, China</p>
+<details>
+<summary>Additional affiliations</summary>
+<small><strong>Lai Jiang</strong> · State Key Laboratory of Virtual Reality Technology and Systems, Beihang University, Beijing, China</small>
+<small><strong>Mai Xu</strong> · Department of Nephrology, First Medical Center of Chinese PLA General Hospital; State Key Laboratory of Kidney Diseases; and National Clinical Research Center for Kidney Diseases, Beijing 100853, China</small>
+</details>
 <div class="actions">
 <a class="primary" href="assets/paper.pdf"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2ZM13 2v6h6M8 12h8m-8 4h6"/></svg>Paper PDF</a>
 <a href="https://github.com/WillLan/PanoGS-SLAM"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/></svg>Code</a>
@@ -54,7 +59,7 @@
 <section id="overview">
 <h2>Overview</h2>
 <div id="abstract"><p>Panoramic 3D Gaussian Splatting (3DGS) SLAM combines 360° environmental perception with high-quality Gaussian map reconstruction, supporting robotics and autonomous navigation. However, existing 3DGS-SLAM methods formulate geometric constraints under the pinhole camera model and fail to capture the spherical camera geometry of panoramic images. Directly transferring them to panoramic inputs causes pose and geometry errors that accumulate over long sequences, leading to severe pose and scale drift.</p>
-<p>To address these challenges, we present PanoGS-SLAM for camera pose estimation and globally consistent Gaussian map reconstruction from unposed panoramic streams. Given overlapping 360° image windows, the panoramic recurrent frontend combines feed-forward initialization and recurrent rendering feedback for efficient local submap refinement. To capture spherical camera geometry, a spherical bundle adjustment is developed to minimize tangent-space residuals on the viewing sphere, preventing spherically varying distortions from degrading intra-window pose and geometry. To suppress errors over long sequences, the backend builds a factor graph from verified cross-window correspondences and refines global window poses under spherical reprojection constraints, reducing pose and scale drift while preserving global consistency.</p>
+<p>To address these challenges, we present PanoGS-SLAM for camera pose estimation and globally consistent Gaussian map reconstruction from unposed panoramic streams. Given overlapping 360° image windows, the panoramic recurrent frontend combines feed-forward initialization and recurrent rendering feedback for efficient local submap refinement. To capture spherical camera geometry, a spherical bundle adjustment is developed to minimize tangent-space residuals on the viewing sphere, preventing spherically varying distortions from degrading intra-window pose and geometry. To limit pose and scale drift over long sequences, the backend registers local submaps to the global map and propagates corrections to camera poses and Gaussians through a global Sim(3) factor graph.</p>
 <p>Experiments on synthetic and real-world indoor and outdoor benchmarks demonstrate accurate camera tracking and high-quality novel-view synthesis.</p></div>
 
 </section>
@@ -64,7 +69,7 @@
 <div class="steps">
 <article><b>01</b><h3>Estimate local geometry</h3><p>Predict poses and depth for overlapping panoramas. Spherical bundle adjustment jointly refines poses, matched-point depths and per-frame depth scales using tangent-space residuals on the unit sphere.</p></article>
 <article><b>02</b><h3>Refine the Gaussians</h3><p>Render a panorama from the current submap. A recurrent updater uses the difference between this rendering and the input to refine the Gaussian representation.</p></article>
-<article><b>03</b><h3>Align the windows</h3><p>Align each window to the global map and optimize its Sim(3) anchor using verified cross-window correspondences. Apply the corrections to camera poses and their associated Gaussians so revisits line up.</p></article>
+<article><b>03</b><h3>Align the windows</h3><p>Register local submaps to the global map using depths rendered from overlapping views. A global Sim(3) factor graph propagates pose and scale corrections to both camera poses and Gaussians.</p></article>
 </div>
 
 </section>
