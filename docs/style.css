@@ -27,9 +27,11 @@ h1{font-size:clamp(44px,5.55vw,86px);letter-spacing:-.07em;line-height:1.03;font
 .subtitle{margin-top:20px;color:#e3efed}
 .venue{margin:10px 0 22px;color:var(--mint)}
 .people,.affiliation{font-size:clamp(15px,1.3vw,19px);line-height:1.7;color:#deeaeb}
-.people{max-width:31em}
+.people{max-width:31em;text-wrap:balance}
+.people span{white-space:nowrap}
 .identity small{display:block;margin-top:4px}
-.affiliation{margin-top:8px}
+.affiliation{margin-top:8px;text-wrap:balance}
+.identity sup{font-size:.72em;font-weight:600}
 sup{color:var(--mint);line-height:0}
 small,.player figcaption{font-size:13px;color:#afc3c7}
 .actions{gap:10px;margin-top:32px;flex-wrap:wrap}
